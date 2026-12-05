@@ -1,0 +1,353 @@
+{
+  "entities": {
+    "Applicant": {
+      "title": "Applicant",
+      "description": "A servant registration application submitted to El Karoz Media portal.",
+      "type": "object",
+      "properties": {
+        "applicant_id": {
+          "type": "string",
+          "description": "Unique human-readable registration ID (e.g. KRZ-2026-AB12).",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^KRZ-[A-Z0-9\\-]+$"
+        },
+        "submission_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the application was submitted."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "full_name": {
+          "type": "string",
+          "description": "Applicant full name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary phone number.",
+          "minLength": 8,
+          "maxLength": 25
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "WhatsApp number.",
+          "maxLength": 25
+        },
+        "email": {
+          "type": "string",
+          "description": "Applicant email address.",
+          "maxLength": 160
+        },
+        "governorate": {
+          "type": "string",
+          "description": "Governorate and place of residence.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "birth_date": {
+          "type": "string",
+          "description": "Birth date (optional).",
+          "maxLength": 30
+        },
+        "education": {
+          "type": "string",
+          "description": "Academic qualification.",
+          "maxLength": 150
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Current occupation.",
+          "maxLength": 150
+        },
+        "previous_service": {
+          "type": "string",
+          "description": "Prior service in a similar field.",
+          "maxLength": 600
+        },
+        "department": {
+          "type": "string",
+          "description": "Selected department key.",
+          "enum": ["social_media", "bani_el_nour", "nour_we_melh"]
+        },
+        "specialization": {
+          "type": "string",
+          "description": "Selected specialization within the department.",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "other_specialization": {
+          "type": "string",
+          "description": "Custom specialization text when 'تخصص آخر' is chosen.",
+          "maxLength": 150
+        },
+        "skills": {
+          "type": "string",
+          "description": "Personal and technical skills.",
+          "maxLength": 1200
+        },
+        "software_tools": {
+          "type": "string",
+          "description": "Software and applications proficiency.",
+          "maxLength": 1200
+        },
+        "experience": {
+          "type": "string",
+          "description": "Previous experiences.",
+          "maxLength": 2000
+        },
+        "weekly_hours": {
+          "type": "string",
+          "description": "Available hours per week.",
+          "maxLength": 60
+        },
+        "availability": {
+          "type": "string",
+          "description": "Preferred availability times.",
+          "maxLength": 400
+        },
+        "bio": {
+          "type": "string",
+          "description": "Brief self introduction.",
+          "maxLength": 2000
+        },
+        "motivation": {
+          "type": "string",
+          "description": "Reason for wanting to join El Karoz Media.",
+          "maxLength": 2000
+        },
+        "portfolio_url": {
+          "type": "string",
+          "description": "External portfolio URL.",
+          "maxLength": 500
+        },
+        "attachment_url": {
+          "type": "string",
+          "description": "Uploaded file URL on the portal server.",
+          "maxLength": 500
+        },
+        "attachment_name": {
+          "type": "string",
+          "description": "Original filename of uploaded attachment.",
+          "maxLength": 200
+        },
+        "custom_answers": {
+          "type": "object",
+          "description": "Key-value map of answers to configurable/reference form questions."
+        },
+        "application_status": {
+          "type": "string",
+          "description": "Current review status.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "admin_notes": {
+          "type": "string",
+          "description": "Administrative notes added by service leader.",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "applicant_id",
+        "submission_date",
+        "updated_at",
+        "full_name",
+        "phone",
+        "whatsapp",
+        "email",
+        "governorate",
+        "birth_date",
+        "education",
+        "occupation",
+        "previous_service",
+        "department",
+        "specialization",
+        "other_specialization",
+        "skills",
+        "software_tools",
+        "experience",
+        "weekly_hours",
+        "availability",
+        "bio",
+        "motivation",
+        "portfolio_url",
+        "attachment_url",
+        "attachment_name",
+        "custom_answers",
+        "application_status",
+        "admin_notes"
+      ]
+    },
+    "PortalConfig": {
+      "title": "PortalConfig",
+      "description": "Publicly readable, admin-editable system configuration for departments, specializations, questions, statuses, and branding.",
+      "type": "object",
+      "properties": {
+        "service_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "service_subtitle": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "logo_url": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "contact_email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contact_phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "contact_address": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "confirmation_message": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "departments": {
+          "type": "object",
+          "description": "Department descriptions and specializations map."
+        },
+        "custom_questions": {
+          "type": "array",
+          "description": "Dynamic and reference questions configured by admin."
+        },
+        "required_fields": {
+          "type": "object",
+          "description": "Map of field names to required booleans."
+        },
+        "statuses": {
+          "type": "array",
+          "description": "Allowed application status labels."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_by": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "service_name",
+        "service_subtitle",
+        "logo_url",
+        "contact_email",
+        "contact_phone",
+        "contact_address",
+        "confirmation_message",
+        "departments",
+        "custom_questions",
+        "required_fields",
+        "statuses",
+        "updated_at",
+        "updated_by"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized service administrator entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"]
+        },
+        "added_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "added_by": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["uid", "email", "name", "role", "added_at", "added_by"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable record of administrative actions.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "target_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "target_label": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "actor_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actor_email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["action", "target_id", "target_label", "details", "actor_uid", "actor_email", "created_at"]
+    }
+  },
+  "firestore": {
+    "/applicants/{applicantId}": {
+      "schema": { "$ref": "#/entities/Applicant" },
+      "description": "Servant registration applications. Public create-only with strict schema validation; admin-only read/update/delete."
+    },
+    "/settings/{configId}": {
+      "schema": { "$ref": "#/entities/PortalConfig" },
+      "description": "Portal branding, department specializations, form questions, and required-field configuration."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts keyed by Firebase Auth UID."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    }
+  }
+}

@@ -1,0 +1,208 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'besho0osabry@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidApplicant(data) {
+      return data.keys().hasAll([
+          'applicant_id', 'submission_date', 'updated_at',
+          'full_name', 'phone', 'whatsapp', 'email', 'governorate',
+          'birth_date', 'education', 'occupation', 'previous_service',
+          'department', 'specialization', 'other_specialization',
+          'skills', 'software_tools', 'experience',
+          'weekly_hours', 'availability', 'bio', 'motivation',
+          'portfolio_url', 'attachment_url', 'attachment_name',
+          'custom_answers', 'application_status', 'admin_notes'
+        ]) &&
+        data.keys().hasOnly([
+          'applicant_id', 'submission_date', 'updated_at',
+          'full_name', 'phone', 'whatsapp', 'email', 'governorate',
+          'birth_date', 'education', 'occupation', 'previous_service',
+          'department', 'specialization', 'other_specialization',
+          'skills', 'software_tools', 'experience',
+          'weekly_hours', 'availability', 'bio', 'motivation',
+          'portfolio_url', 'attachment_url', 'attachment_name',
+          'custom_answers', 'application_status', 'admin_notes'
+        ]) &&
+        data.applicant_id is string && data.applicant_id.size() >= 8 && data.applicant_id.size() <= 32 && data.applicant_id.matches('^KRZ-[A-Z0-9\\-]+$') &&
+        data.submission_date is timestamp &&
+        data.updated_at is timestamp &&
+        data.full_name is string && data.full_name.size() >= 2 && data.full_name.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 25 &&
+        data.whatsapp is string && data.whatsapp.size() <= 25 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.governorate is string && data.governorate.size() >= 2 && data.governorate.size() <= 120 &&
+        data.birth_date is string && data.birth_date.size() <= 30 &&
+        data.education is string && data.education.size() <= 150 &&
+        data.occupation is string && data.occupation.size() <= 150 &&
+        data.previous_service is string && data.previous_service.size() <= 600 &&
+        data.department in ['social_media', 'bani_el_nour', 'nour_we_melh'] &&
+        data.specialization is string && data.specialization.size() >= 2 && data.specialization.size() <= 150 &&
+        data.other_specialization is string && data.other_specialization.size() <= 150 &&
+        data.skills is string && data.skills.size() <= 1200 &&
+        data.software_tools is string && data.software_tools.size() <= 1200 &&
+        data.experience is string && data.experience.size() <= 2000 &&
+        data.weekly_hours is string && data.weekly_hours.size() <= 60 &&
+        data.availability is string && data.availability.size() <= 400 &&
+        data.bio is string && data.bio.size() <= 2000 &&
+        data.motivation is string && data.motivation.size() <= 2000 &&
+        data.portfolio_url is string && data.portfolio_url.size() <= 500 &&
+        data.attachment_url is string && data.attachment_url.size() <= 500 &&
+        data.attachment_name is string && data.attachment_name.size() <= 200 &&
+        data.custom_answers is map && data.custom_answers.size() <= 40 &&
+        data.application_status is string && data.application_status.size() >= 2 && data.application_status.size() <= 60 &&
+        data.admin_notes is string && data.admin_notes.size() <= 2000;
+    }
+
+    function isValidApplicantCreateState(data) {
+      return data.application_status == 'جديد' &&
+        data.admin_notes == '' &&
+        data.submission_date == request.time &&
+        data.updated_at == request.time;
+    }
+
+    function isValidPortalConfig(data) {
+      return data.keys().hasAll([
+          'service_name', 'service_subtitle', 'logo_url',
+          'contact_email', 'contact_phone', 'contact_address',
+          'confirmation_message', 'departments', 'custom_questions',
+          'required_fields', 'statuses', 'updated_at', 'updated_by'
+        ]) &&
+        data.keys().hasOnly([
+          'service_name', 'service_subtitle', 'logo_url',
+          'contact_email', 'contact_phone', 'contact_address',
+          'confirmation_message', 'departments', 'custom_questions',
+          'required_fields', 'statuses', 'updated_at', 'updated_by'
+        ]) &&
+        data.service_name is string && data.service_name.size() >= 2 && data.service_name.size() <= 150 &&
+        data.service_subtitle is string && data.service_subtitle.size() <= 250 &&
+        data.logo_url is string && data.logo_url.size() <= 500 &&
+        data.contact_email is string && data.contact_email.size() <= 160 &&
+        data.contact_phone is string && data.contact_phone.size() <= 40 &&
+        data.contact_address is string && data.contact_address.size() <= 250 &&
+        data.confirmation_message is string && data.confirmation_message.size() <= 1500 &&
+        data.departments is map && data.departments.size() <= 10 &&
+        data.custom_questions is list && data.custom_questions.size() <= 50 &&
+        data.required_fields is map && data.required_fields.size() <= 40 &&
+        data.statuses is list && data.statuses.size() >= 1 && data.statuses.size() <= 20 &&
+        data.updated_at is timestamp && data.updated_at == request.time &&
+        data.updated_by is string && data.updated_by.size() <= 160;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'added_at', 'added_by']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'added_at', 'added_by']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.role in ['super_admin', 'admin'] &&
+        data.added_at is timestamp && data.added_at == request.time &&
+        data.added_by is string && data.added_by.size() <= 128;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'target_id', 'target_label', 'details', 'actor_uid', 'actor_email', 'created_at']) &&
+        data.keys().hasOnly(['action', 'target_id', 'target_label', 'details', 'actor_uid', 'actor_email', 'created_at']) &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+        data.target_id is string && data.target_id.size() <= 128 &&
+        data.target_label is string && data.target_label.size() <= 200 &&
+        data.details is string && data.details.size() <= 1000 &&
+        data.actor_uid is string && data.actor_uid == request.auth.uid && data.actor_uid.size() <= 128 &&
+        data.actor_email is string && data.actor_email.size() <= 160 &&
+        data.created_at is timestamp && data.created_at == request.time;
+    }
+
+    // --- Collections ---
+
+    // Health check document for startup connectivity test
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Public portal configuration (no PII)
+    match /settings/{configId} {
+      allow get: if isValidId(configId) && (configId == 'portal_config' || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(configId) && isValidPortalConfig(incoming());
+      allow delete: if false;
+    }
+
+    // Authorized administrators
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming());
+      allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
+    }
+
+    // Servant applications: Public create-only; strictly admin-only read/update/delete
+    match /applicants/{applicantId} {
+      allow get: if isAdmin() && isValidId(applicantId);
+      allow list: if isAdmin();
+      allow create: if isValidId(applicantId) &&
+        isValidApplicant(incoming()) &&
+        isValidApplicantCreateState(incoming());
+      allow update: if isAdmin() &&
+        isValidId(applicantId) &&
+        isValidApplicant(incoming()) &&
+        incoming().applicant_id == existing().applicant_id &&
+        incoming().submission_date == existing().submission_date &&
+        incoming().updated_at == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['application_status', 'admin_notes', 'updated_at']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'full_name', 'phone', 'whatsapp', 'email', 'governorate',
+            'birth_date', 'education', 'occupation', 'previous_service',
+            'department', 'specialization', 'other_specialization',
+            'skills', 'software_tools', 'experience',
+            'weekly_hours', 'availability', 'bio', 'motivation',
+            'portfolio_url', 'attachment_url', 'attachment_name',
+            'custom_answers', 'application_status', 'admin_notes', 'updated_at'
+          ])
+        );
+      allow delete: if isAdmin() && isValidId(applicantId);
+    }
+
+    // Immutable admin audit log
+    match /audit_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}
